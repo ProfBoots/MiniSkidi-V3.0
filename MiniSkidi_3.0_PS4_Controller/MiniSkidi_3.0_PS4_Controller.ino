@@ -124,20 +124,27 @@ void processDrive(int axisXValue, int axisYValue) {
   }
 }
 
-void processArm(int axisRYValue) {
+// Right stick Y, Triangle (up), and Cross/X (down) all drive the arm.
+// Stick up / Triangle -> one direction; stick down / Cross -> the other.
+void processArm(int axisRYValue, bool triangle, bool cross) {
   int RYValue = stickToPs3(axisRYValue);
 
-  if (RYValue > 115)
+  // Half-stick (~64 of ~127) so the arm starts earlier than full throw.
+  bool armDown = (RYValue > 115) || cross;
+  bool armUp = (RYValue < -115) || triangle;
+
+  if (armDown && !armUp)
   {
     digitalWrite(armMotor0, LOW);
     digitalWrite(armMotor1, HIGH);
+
   }
-  if (RYValue < -115)
+  else if (armUp && !armDown)
   {
     digitalWrite(armMotor0, HIGH);
     digitalWrite(armMotor1, LOW);
   }
-  if (RYValue > -30 && RYValue < 30)
+  else
   {
     digitalWrite(armMotor0, LOW);
     digitalWrite(armMotor1, LOW);
@@ -224,7 +231,8 @@ void processGamepad(ControllerPtr ctl) {
   lastInputTime = millis();
 
   processDrive(ctl->axisX(), ctl->axisY());
-  processArm(ctl->axisRY());
+  // y() = Triangle (north), a() = Cross/X (south) on PS4 via Bluepad32
+  processArm(ctl->axisRY(), ctl->y(), ctl->a());
   processAuxLights(ctl->thumbR());
   processClaw(ctl->l1(), ctl->r1());
   processBucket(ctl->l2(), ctl->r2());
@@ -232,7 +240,7 @@ void processGamepad(ControllerPtr ctl) {
   if (millis() - lastDebugPrint > 200) {
     lastDebugPrint = millis();
     Serial.printf(
-      "RX lx=%d ly=%d rx=%d ry=%d L1=%d R1=%d L2=%d R2=%d R3=%d\n",
+      "RX lx=%d ly=%d rx=%d ry=%d L1=%d R1=%d L2=%d R2=%d R3=%d Tri=%d X=%d\n",
       stickToPs3(ctl->axisX()),
       stickToPs3(ctl->axisY()),
       stickToPs3(ctl->axisRX()),
@@ -241,7 +249,9 @@ void processGamepad(ControllerPtr ctl) {
       ctl->r1(),
       ctl->l2(),
       ctl->r2(),
-      ctl->thumbR()
+      ctl->thumbR(),
+      ctl->y(),
+      ctl->a()
     );
   }
 }

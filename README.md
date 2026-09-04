@@ -19,4 +19,15 @@ Fork of [ProfBoots/MiniSkidi-V3.0](https://github.com/ProfBoots/MiniSkidi-V3.0) 
 2. If the pad was paired to a PlayStation, forget it on the console first.
 3. Hold **Share + PS** until the light bar flashes, then wait for the ESP32 to connect.
 
-Controls follow the original PS3 sketch: left stick drive, right stick arm, L1/R1 claw, L2/R2 bucket, right-stick click for aux lights.
+### PS4 controls
+
+| Input | Action |
+| --- | --- |
+| Left stick | Drive (skid steer) |
+| Right stick Y | Arm up / down |
+| **Triangle** / **Cross (X)** | Arm up / down (same as right stick) |
+| L1 / R1 | Claw |
+| L2 / R2 | Bucket |
+| Right stick click (R3) | Aux lights toggle |
+
+Arm motion starts at about half stick throw, and Triangle/Cross can be used instead of (or with) the stick.
